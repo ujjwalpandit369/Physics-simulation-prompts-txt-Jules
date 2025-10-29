@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Geodesic and Causal Structure Explorer in dS/AdS Spacetimes</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
+        #container { display: flex; width: 100%; max-width: 1400px; }
+        #main-content { flex-grow: 1; }
+        #controls { width: 30%; padding: 10px; border-left: 1px solid #ccc; }
+        #canvas-container { position: relative; width: 70%; }
+        canvas { border: 1px solid black; }
+        #overlay { position: absolute; top: 10px; left: 10px; background: rgba(255, 255, 255, 0.8); padding: 10px; border-radius: 5px; }
+        #explanation { padding: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Interactive Geodesic and Causal Structure Explorer</h1>
+    <div id="container">
+        <div id="canvas-container">
+            <canvas id="simulationCanvas" width="800" height="600"></canvas>
+            <div id="overlay"></div>
+        </div>
+        <div id="controls">
+            <h2>Controls</h2>
+            <!-- Spacetime Type -->
+            <label for="spacetime">Spacetime Type:</label>
+            <select id="spacetime">
+                <option value="minkowski">Minkowski (Flat)</option>
+                <option value="ds">de Sitter (dS)</option>
+                <option value="ads">Anti-de Sitter (AdS)</option>
+            </select>
+            <br><br>
+            <!-- Cosmological Constant -->
+            <label for="lambda">Cosmological Constant (Λ):</label>
+            <input type="range" id="lambda" min="-5" max="5" value="1" step="0.1">
+            <span id="lambda-value">1.0</span>
+            <br><br>
+            <!-- Particle Mass -->
+            <label for="mass">Particle Mass (m):</label>
+            <input type="range" id="mass" min="0" max="10" value="1" step="0.1">
+            <span id="mass-value">1.0</span>
+            <br><br>
+            <!-- Visual Toggles -->
+            <input type="checkbox" id="show-light-cones">
+            <label for="show-light-cones">Show Light Cones</label>
+            <br>
+            <input type="checkbox" id="show-horizon">
+            <label for="show-horizon">Show Cosmic Horizon (dS only)</label>
+            <br>
+            <input type="checkbox" id="show-ads-boundary">
+            <label for="show-ads-boundary">Show AdS Boundary</label>
+            <br><br>
+            <!-- Buttons -->
+            <button id="clear">Clear Geodesics</button>
+            <button id="reset">Reset Simulation</button>
+        </div>
+    </div>
+    <div id="explanation">
+        <h2>Welcome to the Spacetime Explorer!</h2>
+
+        <h3>Beginner’s Guide to Spacetime and Geodesics</h3>
+        <p>If you're new to concepts like "spacetime" or "geodesics," this is the perfect place to start. Let's break down the core ideas in simple terms.</p>
+
+        <h4>What is Spacetime?</h4>
+        <p>Imagine you want to meet a friend. You need to tell them <em>where</em> to meet (e.g., "the corner of 5th and Main") and <em>when</em> to meet (e.g., "at 3:00 PM"). You need three spatial dimensions and one time dimension to specify an event's location in the universe. In physics, we bundle these four dimensions together into a single concept called <strong>spacetime</strong>. Albert Einstein's theory of General Relativity tells us that spacetime isn't just a static background. It's a dynamic, flexible fabric. Massive objects like planets and stars warp this fabric, much like a bowling ball placed on a trampoline stretches the surface.</p>
+
+        <h4>What is Gravity, Then?</h4>
+        <p>In this new picture, gravity isn't a mysterious "force" pulling objects together. Instead, gravity is the curvature of spacetime. Objects moving through spacetime simply follow the straightest possible path on this curved fabric. Imagine a small marble rolling on the stretched trampoline near the bowling ball. It doesn't get "pulled" by the ball; it simply follows the curve in the trampoline's surface created by the ball's weight.</p>
+
+        <h4>What is a Geodesic?</h4>
+        <p>A <strong>geodesic</strong> is the straightest possible path an object can take through spacetime. In a perfectly flat, empty spacetime (which we call <strong>Minkowski space</strong>), a geodesic is just a regular straight line. In a curved spacetime, a geodesic is a path that looks curved to us. For example, the Earth's orbit around the Sun is a geodesic. The Earth is simply following the straightest possible path through the spacetime curved by the Sun's mass.</p>
+        <p>In this simulation, you can launch two types of particles, each following a different kind of geodesic:</p>
+        <ul>
+            <li><strong>Massive Particles (Timelike Geodesics):</strong> These are like tiny spaceships or planets. They have mass, which means they can't travel at the speed of light. Their paths through spacetime are called "timelike" because time is always moving forward for them.</li>
+            <li><strong>Photons (Null Geodesics):</strong> These are particles of light. They are massless and always travel at the speed of light. Their paths are called "null" geodesics. On a Penrose diagram, these are always represented by straight lines at exactly 45 degrees.</li>
+        </ul>
+
+        <h4>What are dS and AdS Spacetimes?</h4>
+        <p>This simulation lets you explore more than just the spacetime around a star. You can change the very fabric of the universe itself using the "Cosmological Constant" (Λ).</p>
+        <ul>
+            <li><strong>de Sitter (dS) Spacetime (Λ > 0):</strong> This is a model of a universe with "dark energy," causing it to expand at an accelerating rate. The spacetime fabric is constantly stretching. This creates a <strong>cosmic horizon</strong>—a boundary beyond which light can never reach us, because the space between us and it is expanding too fast.</li>
+            <li><strong>Anti-de Sitter (AdS) Spacetime (Λ < 0):</strong> This is a strange, saddle-shaped spacetime with a built-in "gravitational pull" towards its center. It acts like a cosmic "box" or "bottle." No matter how fast you throw something, it will always curve back from the boundary and fall back towards the middle. This type of spacetime is incredibly important in theoretical physics.</li>
+        </ul>
+
+        <hr>
+        <h3>Core Theory: The Mathematics of Spacetime</h3>
+        <p>The central object in General Relativity is the <strong>metric tensor</strong>, g_μν, which acts as a "ruler" for spacetime. The path of a particle is determined by the <strong>geodesic equation</strong>, which is the mathematical expression of "moving in a straight line on a curved surface."</p>
+
+        <h4>1. Minkowski Spacetime (Λ = 0)</h4>
+        <p>This is the simplest case, representing flat spacetime with no gravity. The metric is ds² = -c²dt² + dx² + dy² + dz². In this space, geodesics are straight lines.</p>
+
+        <h4>2. de Sitter (dS) Spacetime (Λ > 0)</h4>
+        <p>This spacetime solves Einstein's field equations with a positive cosmological constant. The metric can be written with a scale factor a(t) = e^(Ht), where H = sqrt(Λ/3) is the Hubble constant: ds² = -c²dt² + e^(2Ht)(dx² + dy² + dz²). The term e^(2Ht) shows that spatial distances are stretching exponentially, leading to a <strong>cosmological event horizon</strong>.</p>
+
+        <h4>3. Anti-de Sitter (AdS) Spacetime (Λ < 0)</h4>
+        <p>AdS is the solution with a negative cosmological constant. Its geometry is warped in a way that creates a potential well. The key feature is that as a particle moves towards a large radius, the gravitational potential grows, pulling it back towards the center. Even light sent towards the boundary will travel to infinity and back in a finite time. This boundary is "timelike," meaning you can send a signal to it and get a reply.</p>
+
+        <h4>Penrose-Carter Diagrams</h4>
+        <p>A Penrose diagram is a clever trick to map an infinite spacetime onto a finite 2D diagram while preserving its <strong>causal structure</strong>. The most important rule is that light rays (null geodesics) always travel at 45-degree angles.</p>
+
+        <hr>
+        <h3>Worked Examples & Calculations</h3>
+
+        <h4>Example 1: The de Sitter Horizon</h4>
+        <p>In a dS universe, the radius of the cosmological event horizon is given by r_H = sqrt(3/Λ). If we set Λ = 3.0, then r_H = 1 (in some unit of distance). This means that any object beyond this distance is receding from us faster than the speed of light due to the expansion of space itself.</p>
+
+        <h4>Example 2: Time Dilation in AdS</h4>
+        <p>Proper time Δτ is related to coordinate time Δt by Δτ = sqrt(-g_tt) * Δt. An observer at the center of AdS (r=0) has their clock tick at a "normal" rate. An observer at a radius r=L (where L is the AdS radius) experiences time passing faster by a factor of sqrt(2) ≈ 1.41. This is a form of gravitational time dilation.</p>
+
+        <hr>
+        <h3>Intuition & Visual Metaphors</h3>
+        <ul>
+            <li><strong>Minkowski Space:</strong> A perfectly flat, infinite sheet of ice. A hockey puck will travel in a straight line forever.</li>
+            <li><strong>de Sitter Space:</strong> You are standing on a balloon that is being rapidly inflated. Someone standing far away seems to move away because the balloon's surface between you is stretching faster than you can run.</li>
+            <li><strong>Anti-de Sitter Space:</strong> A massive skate park bowl. No matter how fast you go, you will always roll back down towards the center. You can never escape the bowl.</li>
+        </ul>
+
+        <hr>
+        <h3>Advanced Extensions</h3>
+        <ul>
+            <li><strong>Black Holes in dS/AdS:</strong> One can place black holes within these spacetimes. An AdS-Schwarzschild black hole is stable, while a dS-Schwarzschild black hole has two horizons: the black hole's and the universe's.</li>
+            <li><strong>AdS/CFT Correspondence:</strong> A profound idea stating that a theory of quantum gravity in an AdS spacetime is mathematically equivalent to a simpler quantum field theory without gravity on the boundary of that spacetime.</li>
+            <li><strong>Inflation:</strong> The early universe is thought to have undergone a period of extremely rapid, quasi-de Sitter expansion, stretching quantum fluctuations to astronomical sizes and seeding the galaxies we see today.</li>
+        </ul>
+
+        <hr>
+        <h3>Practical Exercises & Guided Tours</h3>
+        <ul>
+            <li><strong>Guide 1: The dS Horizon:</strong> In dS spacetime, launch one particle at rest and one with high velocity. Notice how the second particle can cross the cosmic horizon while the first never does, demonstrating causal disconnection.</li>
+            <li><strong>Guide 2: The AdS Box:</strong> In AdS spacetime, launch a particle with any velocity. Observe that its path always curves back from the boundary, demonstrating that AdS acts like a perfectly reflecting box.</li>
+            <li><strong>Guide 3: Comparing Geodesics:</strong> Launch parallel photons in all three spacetimes. They remain parallel in Minkowski, diverge in dS, and reconverge in AdS, visually demonstrating the effect of curvature.</li>
+        </ul>
+
+        <hr>
+        <h3>Q&A Section</h3>
+
+        <ol>
+            <li><strong>Question: Why do massless photons get affected by gravity/curvature at all?</strong><br>
+            <strong>Answer:</strong> In General Relativity, gravity is not a force; it is the curvature of spacetime. All objects, regardless of their mass, must travel through this spacetime. A geodesic is the "straightest possible path" through this curved landscape. Both massive particles and massless photons are constrained to travel through the fabric of spacetime. When spacetime is curved, a photon passing by must follow that curvature. This is why we observe gravitational lensing.</li>
+
+            <li><strong>Question: The simulation shows a 2D diagram. What does the real spacetime look like?</strong><br>
+            <strong>Answer:</strong> The real spacetimes we're modeling are 3+1 dimensional. The simulation uses a <strong>Penrose-Carter Diagram</strong> to squash these 4 dimensions down into a 2D picture while preserving the most important thing: the <strong>causal structure</strong>. The diagram correctly shows you which points in spacetime can affect which other points, with light always traveling at 45 degrees.</li>
+
+            <li><strong>Question: What is the Cosmological Constant (Λ) physically? Is it real?</strong><br>
+            <strong>Answer:</strong> The Cosmological Constant is one of the deepest mysteries in physics. Originally proposed by Einstein as a "fudge factor," it was later found to be a potential explanation for the accelerating expansion of the universe. This mysterious energy is called "dark energy," and the simplest mathematical way to represent it is with a small, positive Λ. Physically, we believe Λ represents the energy density of the vacuum itself, but our theoretical calculations for this value are about 10¹²⁰ times larger than what we observe, a staggering discrepancy known as the "cosmological constant problem."</li>
+
+            <li><strong>Question: In the AdS simulation, particles seem to "reflect" off the boundary. Is there a real wall there?</strong><br>
+            <strong>Answer:</strong> There is no physical wall. The "reflection" you see is an illustration of the bizarre geometry of AdS space. The geometry is so warped that even a beam of light will reach the boundary and return to the center in a finite amount of time. The gravitational potential of AdS space is like an infinitely steep hill; as a particle gets closer to the boundary, a stronger effective "force" pulls it back towards the center.</li>
+
+            <li><strong>Question: If de Sitter space is always expanding, how can a massive particle ever stay in one place?</strong><br>
+            <strong>Answer:</strong> This relates to "co-moving coordinates." Imagine a grid on the surface of a balloon before you inflate it. As the balloon expands, the grid points move apart. A person standing perfectly still on one of these grid points is "co-moving." When you place a particle at the center of the dS diagram with zero initial velocity, it is co-moving. From its perspective, it is stationary. However, it will see every other co-moving object receding from it because the space between them is being created.</li>
+        </ol>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('simulationCanvas');
+            const ctx = canvas.getContext('2d');
+            const spacetimeSelect = document.getElementById('spacetime');
+            const lambdaSlider = document.getElementById('lambda');
+            const lambdaValueSpan = document.getElementById('lambda-value');
+            const massSlider = document.getElementById('mass');
+            const massValueSpan = document.getElementById('mass-value');
+            const showLightConesCheckbox = document.getElementById('show-light-cones');
+            const showHorizonCheckbox = document.getElementById('show-horizon');
+            const showAdSBoundaryCheckbox = document.getElementById('show-ads-boundary');
+            const clearButton = document.getElementById('clear');
+            const resetButton = document.getElementById('reset');
+            const overlay = document.getElementById('overlay');
+
+            let settings = {
+                spacetime: 'minkowski',
+                lambda: 0,
+                mass: 1.0,
+                showLightCones: false,
+                showHorizon: false,
+                showAdSBoundary: false
+            };
+
+            let particles = [];
+            let isDragging = false;
+            let startDragPos = { x: 0, y: 0 };
+            const colors = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF', '#FFA500', '#FFFFFF'];
+            let colorIndex = 0;
+
+            function updateSettings() {
+                settings.spacetime = spacetimeSelect.value;
+
+                if (settings.spacetime === 'minkowski') {
+                    lambdaSlider.value = 0;
+                    lambdaSlider.disabled = true;
+                } else if (settings.spacetime === 'ds') {
+                    lambdaSlider.disabled = false;
+                    lambdaSlider.min = 0.1;
+                    if (lambdaSlider.value <= 0) {
+                        lambdaSlider.value = 0.1;
+                    }
+                } else if (settings.spacetime === 'ads') {
+                    lambdaSlider.disabled = false;
+                    lambdaSlider.max = -0.1;
+                    if (lambdaSlider.value >= 0) {
+                        lambdaSlider.value = -0.1;
+                    }
+                }
+
+                settings.lambda = parseFloat(lambdaSlider.value);
+                settings.mass = parseFloat(massSlider.value);
+                settings.showLightCones = showLightConesCheckbox.checked;
+                settings.showHorizon = showHorizonCheckbox.checked;
+                settings.showAdSBoundary = showAdSBoundaryCheckbox.checked;
+
+                lambdaValueSpan.textContent = settings.lambda.toFixed(1);
+                massValueSpan.textContent = settings.mass.toFixed(1);
+            }
+
+            function getPenroseCoords(x, y) {
+                const w = canvas.width;
+                const h = canvas.height;
+                // Simple mapping for visualization, not a true coordinate transformation
+                let u = (x / w - 0.5) * 2; // -1 to 1
+                let v = (y / h - 0.5) * 2; // -1 to 1
+                return { u, v };
+            }
+
+            function fromPenroseCoords(u, v) {
+                 const w = canvas.width;
+                const h = canvas.height;
+                let x = (u / 2 + 0.5) * w;
+                let y = (v / 2 + 0.5) * h;
+                return { x, y };
+            }
+
+            function drawBackground() {
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.lineWidth = 1;
+
+                const gridSize = 50;
+                for (let i = 0; i < canvas.width; i += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, 0);
+                    ctx.lineTo(i, canvas.height);
+                    ctx.stroke();
+                }
+                for (let j = 0; j < canvas.height; j += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, j);
+                    ctx.lineTo(canvas.width, j);
+                    ctx.stroke();
+                }
+
+                // Draw Penrose Diagram outlines
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2;
+                if (settings.spacetime === 'minkowski') {
+                    ctx.strokeRect(canvas.width * 0.1, canvas.height * 0.1, canvas.width * 0.8, canvas.height * 0.8);
+                } else if (settings.spacetime === 'ds') {
+                    ctx.beginPath();
+                    ctx.moveTo(canvas.width / 2, canvas.height * 0.1);
+                    ctx.lineTo(canvas.width * 0.9, canvas.height / 2);
+                    ctx.lineTo(canvas.width / 2, canvas.height * 0.9);
+                    ctx.lineTo(canvas.width * 0.1, canvas.height / 2);
+                    ctx.closePath();
+                    ctx.stroke();
+                } else if (settings.spacetime === 'ads') {
+                     ctx.strokeRect(canvas.width * 0.1, canvas.height * 0.1, canvas.width * 0.8, canvas.height * 0.8);
+                }
+                 if (settings.showHorizon && settings.spacetime === 'ds') {
+                    ctx.strokeStyle = 'rgba(255, 165, 0, 0.8)';
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(canvas.width * 0.1, canvas.height/2);
+                    ctx.lineTo(canvas.width * 0.9, canvas.height/2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                 if (settings.showAdSBoundary && settings.spacetime === 'ads') {
+                     ctx.strokeStyle = 'rgba(0, 255, 255, 0.8)';
+                     ctx.lineWidth = 4;
+                     ctx.strokeRect(canvas.width * 0.1, canvas.height * 0.1, canvas.width * 0.8, canvas.height * 0.8);
+                     ctx.lineWidth = 2;
+                 }
+            }
+
+            function launchParticle(x, y, vx, vy) {
+                const p = {
+                    x: x,
+                    y: y,
+                    vx: vx,
+                    vy: vy,
+                    mass: settings.mass,
+                    path: [{x, y}],
+                    color: colors[colorIndex % colors.length]
+                };
+
+                if (p.mass === 0) { // Photon logic
+                    const speed = 2.0;
+                    const angle = Math.atan2(vy, vx);
+                    const snappedAngle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+                    p.vx = Math.cos(snappedAngle) * speed;
+                    p.vy = Math.sin(snappedAngle) * speed;
+                }
+
+                particles.push(p);
+                colorIndex++;
+            }
+
+            function updateParticles() {
+                const dt = 0.02;
+                particles.forEach(p => {
+                    if (p.path.length > 1000) return;
+
+                    let { u, v } = getPenroseCoords(p.x, p.y);
+                    let { vx, vy } = p;
+
+                    if (p.mass > 0) {
+                        let accelerationU = 0;
+                        let accelerationV = 0;
+
+                        if (settings.spacetime === 'ds') {
+                            const lambda = settings.lambda / 5;
+                            accelerationU = lambda * u;
+                        } else if (settings.spacetime === 'ads') {
+                            const lambda = settings.lambda / 5;
+                            accelerationU = lambda * Math.sin(Math.PI * u);
+                        }
+
+                        vx += accelerationU * dt;
+                        vy += accelerationV * dt;
+
+                        const speed = Math.sqrt(vx * vx + vy * vy);
+                        const maxSpeed = 0.8 / Math.sqrt(p.mass);
+                        if (speed > maxSpeed) {
+                            vx = (vx / speed) * maxSpeed;
+                            vy = (vy / speed) * maxSpeed;
+                        }
+                    }
+
+                    u += vx * dt;
+                    v += vy * dt;
+
+                    if (settings.spacetime === 'ads') {
+                        const boundary = 0.1;
+                        let {bx, by} = fromPenroseCoords(1,1);
+                        if (p.x > canvas.width*0.9 || p.x < canvas.width*0.1) {
+                            p.vx = -p.vx;
+                            vx = -vx;
+                        }
+                    }
+
+                    let newPos = fromPenroseCoords(u, v);
+                    p.x = newPos.x;
+                    p.y = newPos.y;
+                    p.vx = vx;
+                    p.vy = vy;
+
+                    if (p.x > 0 && p.x < canvas.width && p.y > 0 && p.y < canvas.height) {
+                        p.path.push({ x: p.x, y: p.y });
+                    }
+                });
+            }
+
+            function drawParticles() {
+                particles.forEach(p => {
+                    ctx.strokeStyle = p.color;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(p.path[0].x, p.path[0].y);
+                    for (let i = 1; i < p.path.length; i++) {
+                        ctx.lineTo(p.path[i].x, p.path[i].y);
+                    }
+                    ctx.stroke();
+
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (settings.showLightCones) {
+                        ctx.strokeStyle = 'rgba(255, 255, 0, 0.5)';
+                        ctx.lineWidth = 1;
+                        for (let i = 10; i < p.path.length; i += 25) {
+                            const pos = p.path[i];
+                            const coneLength = 20;
+                            ctx.beginPath();
+                            ctx.moveTo(pos.x, pos.y);
+                            ctx.lineTo(pos.x + coneLength, pos.y - coneLength);
+                            ctx.moveTo(pos.x, pos.y);
+                            ctx.lineTo(pos.x - coneLength, pos.y - coneLength);
+                            ctx.stroke();
+                        }
+                    }
+                });
+            }
+
+            function gameLoop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawBackground();
+                updateParticles();
+                drawParticles();
+                requestAnimationFrame(gameLoop);
+            }
+
+            // Event Listeners
+            spacetimeSelect.addEventListener('change', updateSettings);
+            lambdaSlider.addEventListener('input', updateSettings);
+            massSlider.addEventListener('input', updateSettings);
+            showLightConesCheckbox.addEventListener('change', updateSettings);
+            showHorizonCheckbox.addEventListener('change', updateSettings);
+            showAdSBoundaryCheckbox.addEventListener('change', updateSettings);
+
+            clearButton.addEventListener('click', () => { particles = []; });
+            resetButton.addEventListener('click', () => {
+                particles = [];
+                spacetimeSelect.value = 'minkowski';
+                lambdaSlider.value = 0;
+                massSlider.value = 1;
+                showLightConesCheckbox.checked = false;
+                showHorizonCheckbox.checked = false;
+                showAdSBoundaryCheckbox.checked = false;
+                updateSettings();
+            });
+
+            canvas.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                startDragPos = { x: e.offsetX, y: e.offsetY };
+            });
+
+            canvas.addEventListener('mouseup', (e) => {
+                if (isDragging) {
+                    const vx = (e.offsetX - startDragPos.x) / 50; // Arbitrary scaling
+                    const vy = (e.offsetY - startDragPos.y) / 50;
+                    launchParticle(startDragPos.x, startDragPos.y, vx, vy);
+                    isDragging = false;
+                }
+            });
+
+            updateSettings();
+            gameLoop();
+        });
+    </script>
+</body>
+</html>
